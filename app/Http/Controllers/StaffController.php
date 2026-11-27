@@ -12,8 +12,7 @@ class StaffController
      */
     public function index()
     {
-        $staff = Staff::all();
-        return response()->json($staff);
+        return StaffResource::collection(Staff::all());
     }
 
     /**
@@ -21,53 +20,33 @@ class StaffController
      */
     public function store(Request $request)
     {
-        $validatedData = $request->validate([
-            'name' => 'required|string|max:255',
-            'email' => 'required|string|email|max:255|unique:staff',
-            'position' => 'required|string|max:255',
-            'password' => 'required|string|min:8',
-        ]);
-
-        $staff = Staff::create($validatedData);
-
-        return response()->json($staff, 201);
+        $staff = Staff::create($request->all());
+        return StaffResource::make($staff);
     }
 
+       
     /**
      * Display the specified resource.
      */
-    public function show(string $id)
+    public function show($id)
     {
-        $staff = Staff::find($id);
-
-        if (!$staff) {
-            return response()->json(['message' => 'Staff not found'], 404);
+       
+            return StaffResource::make(Staff::findOrFail($id));
         }
 
-        return response()->json($staff);
-    }
+      
 
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, string $id)
+    public function update(StaffUpdateRequest $request, $id)
     {
-        $staff = Staff::find($id);
+        $staff = Staff::findOrFail($id);
 
-        if (!$staff) {
-            return response()->json(['message' => 'Staff not found'], 404);
-        }
+        
+        $staff->update($request->all());
 
-        $validatedData = $request->validate([
-            'name' => 'sometimes|required|string|max:255',
-            'email' => 'sometimes|required|string|email|max:255|unique:staff,email,' . $id,
-            'position' => 'sometimes|required|string|max:255',
-            'password' => 'sometimes|required|string|min:8',
-        ]);
-
-        $staff->update($validatedData);
-
-        return response()->json($staff);
+        return StaffResource::make($staff);
     }
 
     /**
@@ -75,14 +54,7 @@ class StaffController
      */
     public function destroy(string $id)
     {
-        $staff = Staff::find($id);
-
-        if (!$staff) {
-            return response()->json(['message' => 'Staff not found'], 404);
-        }
-
-        $staff->delete();
-
-        return response()->json(['message' => 'Staff deleted successfully']);
+        Staff::findOrFail($id)->delete();
+        return response()->json(['message' => 'Staff member deleted successfully.']);
     }
 }
