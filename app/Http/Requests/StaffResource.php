@@ -1,30 +1,17 @@
 <?php
 
-namespace App\Http\Requests;
+namespace App\Http\Resources;
 
-use Illuminate\Contracts\Validation\ValidationRule;
-use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
 
-class StaffResource extends FormRequest
+class StaffResource extends JsonResource
 {
-    /**
-     * Determine if the user is authorized to make this request.
-     */
-    public function authorize(): bool
-    {
-        return false;
-    }
-
-    /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array<string, ValidationRule|array<mixed>|string>
-     */
-    public function rules(): array
+    public function toArray(Request $request): array
     {
         return [
-            "id" => $this->id,
-            "name" => $this->name,
+            "id"           => $this->id,
+            "name"         => $this->name,
             "phone_number" => $this->phone_number,
         ];
     }

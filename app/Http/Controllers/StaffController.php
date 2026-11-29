@@ -3,58 +3,73 @@
 namespace App\Http\Controllers;
 
 use App\Models\Staff;
+use App\Http\Requests\StaffStoreRequest;
+use App\Http\Requests\StaffUpdateRequest;
+use App\Http\Resources\StaffResource;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
 
-class StaffController
+class StaffController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
+        public function index()
     {
         return StaffResource::collection(Staff::all());
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
+    public function store(StaffStoreRequest $request)
     {
-        $staff = Staff::create($request->all());
+        $staff = Staff::create($request->validated());
         return StaffResource::make($staff);
     }
 
-       
-    /**
-     * Display the specified resource.
-     */
     public function show($id)
     {
-       
-            return StaffResource::make(Staff::findOrFail($id));
-        }
+        return StaffResource::make(Staff::findOrFail($id));
+    }
 
-      
-
-    /**
-     * Update the specified resource in storage.
-     */
     public function update(StaffUpdateRequest $request, $id)
     {
         $staff = Staff::findOrFail($id);
-
-        
-        $staff->update($request->all());
-
+        $staff->update($request->validated());
         return StaffResource::make($staff);
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
+    public function destroy($id)
     {
         Staff::findOrFail($id)->delete();
-        return response()->json(['message' => 'Staff member deleted successfully.']);
+        return response()->json("Staff member deleted successfully.");
+    }
+
+        public function login(Request $request)
+    {
+        $request->validate([
+            'email'    => 'required|email',
+            'password' => 'required|string',
+        ]);
+
+        $staff = Staff::where('email', $request->email)->first();
+
+        if (! $staff || ! Hash::check($request->password, $staff->password)) {
+            return response()->json([
+                'message' => 'Invalid credentials.'
+            ], 401);
+        }
+
+        $token = $staff->createToken('staff-token')->plainTextToken;
+
+        return response()->json([
+            'message' => 'Login successful',
+            'token'   => $token,
+            'staff'   => $staff
+        ]);
+    }
+
+    public function logout(Request $request)
+    {
+        $request->user()->currentAccessToken()->delete();
+
+        return response()->json([
+            'message' => 'Logged out successfully.'
+        ]);
     }
 }
