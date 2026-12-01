@@ -2,13 +2,19 @@
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\StaffAuthController;
 use App\Http\Controllers\StaffController;
 
-Route::get('/staff', [StaffController::class, 'index']);
-Route::get('/staff/{id}', [StaffController::class, 'show']);
-Route::post('/staff', [StaffController::class, 'store']);
-Route::put('/staff/{id}', [StaffController::class, 'update']);
-Route::delete('/staff/{id}', [StaffController::class, 'destroy']);
+Route::middleware("auth:sanctum")->group(function () {
+    Route::delete('/staff/{id}', [StaffController::class, 'destroy']);
+    Route::get('/staff',         [StaffController::class, 'index']);
+    Route::get('/staff/{id}',    [StaffController::class, 'show']);
+    Route::put('/staff/{id}',    [StaffController::class, 'update']);
+    Route::post('/staff',        [StaffController::class, 'store']);
+    Route::get('/staff-me',      [StaffAuthController::class, 'me']);
+    Route::post('/staff-logout', [StaffAuthController::class, 'logout']);
+});
 
-Route::apiResource("customer", "App\Http\Controllers\CustomerController") 
-->parameter("customer", "customer");
+Route::apiResource("customer", "App\Http\Controllers\CustomerController")
+    ->parameter("customer", "customer");
+Route::post('/staff/login', [StaffAuthController::class, 'login']);
