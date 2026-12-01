@@ -2,10 +2,11 @@
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\CustomerAuthController;
 use App\Http\Controllers\StaffAuthController;
 use App\Http\Controllers\StaffController;
 
-Route::middleware("auth:sanctum")->group(function () {
+Route::middleware("auth:staff")->group(function () {
     Route::delete('/staff/{id}', [StaffController::class, 'destroy']);
     Route::get('/staff',         [StaffController::class, 'index']);
     Route::get('/staff/{id}',    [StaffController::class, 'show']);
@@ -15,6 +16,13 @@ Route::middleware("auth:sanctum")->group(function () {
     Route::post('/staff-logout', [StaffAuthController::class, 'logout']);
 });
 
-Route::apiResource("customer", "App\Http\Controllers\CustomerController")
-    ->parameter("customer", "customer");
-Route::post('/staff/login', [StaffAuthController::class, 'login']);
+Route::middleware("auth:customers")->group(function () {
+    Route::get('/customer-me',      [CustomerAuthController::class, 'me']);
+    Route::post('/customer-logout', [CustomerAuthController::class, 'logout']);
+    Route::apiResource("customer", "App\Http\Controllers\CustomerController")
+        ->parameter("customer", "customer");
+});
+
+Route::post('/staff/login',    [StaffAuthController::class, 'login']);
+Route::post('/customer/login', [CustomerAuthController::class, 'login']);
+
