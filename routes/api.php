@@ -3,6 +3,7 @@
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\BookController;
+use App\Http\Controllers\BorrowingsController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\CustomerAuthController;
 use App\Http\Controllers\StaffAuthController;
@@ -29,6 +30,9 @@ Route::middleware("auth:customers")->group(function () {
     Route::post('/customer-logout', [CustomerAuthController::class, 'logout']);
     Route::apiResource("customer", "App\Http\Controllers\CustomerController")
         ->parameter("customer", "customer");
+    Route::post('/borrow',          [BorrowingsController::class, 'borrow']);
+    Route::get('/borrow',           [BorrowingsController::class, 'index']);
+    Route::delete('/borrow/{id}',   [BorrowingsController::class, 'destroy']);
 });
 
 Route::middleware("auth:sanctum")->group(function () {
