@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Book;
 use App\Models\Customer;
 use Illuminate\Http\Request;
 
@@ -21,6 +22,18 @@ class BorrowingsController extends Controller
             "borrowing_date" => ["required", "date", "after_or_equal:today"],
             "return_date"    => ["required", "date", "after:borrowing_date"],
         ]);
+
+        $isTaken = Book::find($data["book_id"])->customers()
+            ->wherePivot("is_returned", false)
+            ->wherePivot("borrowing_date", "<=", $data["return_date"])
+            ->wherePivot("return_date", ">=", $data["borrowing_date"])
+            ->exists();
+
+        if ($isTaken) {
+            return response()->json([
+                "message" => "This book is already borrowed on these dates",
+            ], 422);
+        }
 
         $output = auth()->user()->books()->attach(
             ["book_id" => $data["book_id"]],
