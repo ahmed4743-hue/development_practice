@@ -24,13 +24,13 @@ Route::middleware("auth:staff")->group(function () {
     Route::put('/book/{book}',            [BookController::class, 'update']);
     Route::delete('/book/{book}',         [BookController::class, 'destroy']);
     Route::put('/borrow',                 [BorrowingsController::class, 'markAsReturned']);
+    Route::apiResource("customer", "App\Http\Controllers\CustomerController")
+        ->parameter("customer", "customer");
 });
 
 Route::middleware("auth:customers")->group(function () {
     Route::get('/customer-me',      [CustomerAuthController::class, 'me']);
     Route::post('/customer-logout', [CustomerAuthController::class, 'logout']);
-    Route::apiResource("customer", "App\Http\Controllers\CustomerController")
-        ->parameter("customer", "customer");
     Route::post('/borrow',          [BorrowingsController::class, 'borrow']);
     Route::get('/borrow',           [BorrowingsController::class, 'index']);
     Route::delete('/borrow/{id}',   [BorrowingsController::class, 'destroy']);
