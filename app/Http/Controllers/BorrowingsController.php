@@ -35,6 +35,16 @@ class BorrowingsController extends Controller
             ], 422);
         }
 
+        $openCount = auth()->user()->books()
+            ->wherePivot("is_returned", false)
+            ->count();
+
+        if ($openCount >= 3) {
+            return response()->json([
+                "message" => "You cannot have more than 3 open borrowings",
+            ], 422);
+        }
+
         $output = auth()->user()->books()->attach(
             ["book_id" => $data["book_id"]],
             [
