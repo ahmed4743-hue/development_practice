@@ -43,5 +43,6 @@ Route::middleware("auth:sanctum")->group(function () {
     Route::get('/book',                [BookController::class, 'index']);
 });
 
-Route::post('/staff/login',    [StaffAuthController::class, 'login']);
-Route::post('/customer/login', [CustomerAuthController::class, 'login']);
+Route::post('/staff/login',       [StaffAuthController::class, 'login']);
+Route::post('/customer/login',    [CustomerAuthController::class, 'login']);
+Route::post('/customer/register', [CustomerAuthController::class, 'register']);
