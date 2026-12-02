@@ -24,6 +24,7 @@ Route::middleware("auth:staff")->group(function () {
     Route::put('/book/{book}',            [BookController::class, 'update']);
     Route::delete('/book/{book}',         [BookController::class, 'destroy']);
     Route::put('/borrow',                 [BorrowingsController::class, 'markAsReturned']);
+    Route::get('/borrow/all',             [BorrowingsController::class, 'all']);
     Route::apiResource("customer", "App\Http\Controllers\CustomerController")
         ->parameter("customer", "customer");
 });

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Book;
+use App\Models\Borrowing;
 use App\Models\Customer;
 use Illuminate\Http\Request;
 
@@ -13,6 +14,17 @@ class BorrowingsController extends Controller
         $user = auth()->user();
 
         return response()->json(["data" => $user->books]);
+    }
+
+    public function all(Request $request)
+    {
+        $query = Borrowing::with(["customer", "book"]);
+
+        if ($request->has("is_returned")) {
+            $query->where("is_returned", $request->boolean("is_returned"));
+        }
+
+        return response()->json($query->get());
     }
 
     public function borrow(Request $request)
