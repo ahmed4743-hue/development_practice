@@ -18,6 +18,10 @@ class StaffController extends Controller
 
     public function store(StaffStoreRequest $request)
     {
+        if ($forbidden = $this->ensureAdmin()) {
+            return $forbidden;
+        }
+
         $staff = Staff::create($request->validated());
         return StaffResource::make($staff);
     }
@@ -29,6 +33,10 @@ class StaffController extends Controller
 
     public function update(StaffUpdateRequest $request, $id)
     {
+        if ($forbidden = $this->ensureAdmin()) {
+            return $forbidden;
+        }
+
         $staff = Staff::findOrFail($id);
         $staff->update($request->validated());
         return StaffResource::make($staff);
@@ -36,8 +44,23 @@ class StaffController extends Controller
 
     public function destroy($id)
     {
+        if ($forbidden = $this->ensureAdmin()) {
+            return $forbidden;
+        }
+
         Staff::findOrFail($id)->delete();
         return response()->json("Staff member deleted successfully.");
+    }
+
+    private function ensureAdmin()
+    {
+        if (auth()->user()->role !== "admin") {
+            return response()->json([
+                "message" => "Only admins can do this",
+            ], 403);
+        }
+
+        return null;
     }
 
         public function login(Request $request)
